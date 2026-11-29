@@ -3,59 +3,63 @@
 Repo: github.com/Soufianeabdelli/livedz
 Stack: Next.js 16.4.6 (Cache Components), Prisma 7.10.1, PostgreSQL in Docker, Vitest, Windows PowerShell 5.1
 Restore point: tag v0.1-before-redesign (= master 4580ee5)
-Working branch: feature/glass-theme (not merged to master yet)
-Last confirmed commit: 962ebaf (page dictionary). Check: 34 test files, 224 tests, 25 routes.
-Phone test URL: http://192.168.1.15:3000/design/glass (Wi-Fi IP of the PC; 172.26.160.1 is WSL)
+Working branch: feature/glass-theme (NOT merged to master yet)
+Last confirmed commit: bc151e9 (order form). Check then: 38 test files, 246 tests, 26 routes.
+Phone test URL: http://192.168.1.15:3000/go/boutique-dz (172.26.160.1 is WSL, not the phone)
 
-## DONE (all committed and pushed)
-- Host remote, TikTok-safe overlay, /go/[slug] bio link, state API (merged to master earlier)
-- Emerald theme and base UI components (src/components/ui)
-- Glass theme from the approved HTML design: theme-glass.css, glass.tsx, light mode (data-mode="light")
-- Language buttons AR/FR/EN and half-moon theme button, using server actions (src/app/prefs-actions.ts)
-- 69 wilayas with Arabic names, 108 moved communes (src/lib/countries/dz/regions-2026.ts, communes.ts, with tests)
-- Commune dropdown loads per wilaya (design/glass/actions.ts). DB has 1541 communes, matches dzship
-- getDeliveryQuote (src/lib/delivery-quote.ts): returns null when seller set no price, saved 0 = free on purpose
-- Dictionaries with tests: src/lib/i18n-store.ts and src/lib/i18n-page.ts (Arabic as \u escapes)
-- Dev: allowedDevOrigins in next.config.ts for phone testing
+## DONE (committed and pushed)
+- Host remote, TikTok-safe overlay, state API (merged to master earlier)
+- Glass theme from the approved HTML (theme-glass.css, glass.tsx), light mode (data-mode="light")
+- AR/FR/EN buttons and half-moon button via server actions (src/app/prefs-actions.ts)
+- 69 wilayas with Arabic names, 108 moved communes (regions-2026.ts, communes.ts, tested)
+- Dictionaries with tests: i18n-store.ts, i18n-page.ts (Arabic as \u escapes)
+- Color and size picker: variant-groups.ts (tested), components/ui/variant-chips.tsx, /design/variants
+- Helpers with tests: product-code.ts (01, #01, 1, Arabic digits), delivery-pick.ts, delivery-quote.ts (returns null if no price)
+- loadStore(slug) in src/lib/store-data.ts (tested, scoped to one store)
+- store-actions.ts (listCommunes), go/[slug]/location-fields.tsx (reviewed, kept), order-parts.tsx, store-order.tsx
 
-## SENT BUT RESULT NOT SEEN (check git log and git status first)
-- Color and size picker: variant-groups.ts (+test), components/ui/variant-chips.tsx, /design/variants
-  Expected after it: 35 test files, 231 tests. If git log does not show it, tell me.
+## SENT BUT RESULT NOT SEEN
+- Block 3b-3: new src/app/go/[slug]/page.tsx (code box, AR/FR/EN, half-moon, loadStore, one order key per product).
+  Check: git log --oneline -3. If it is not there, ask Leo to resend it.
+  Restore old page: git checkout bc151e9 -- "src/app/go/[slug]/page.tsx"
+
+## TEST TOMORROW on the phone (/go/boutique-dz)
+- Tabs #01 and #02, code box (2, #02, 99), hoodie color and size picker
+- Delivery buttons show NO price and the note "confirmed by the seller" (no seller prices exist yet)
+- AR/FR/EN and half-moon, address bar never shows name or phone
 
 ## NEXT (in order)
-1. Block 3: real /go/[slug] page: code box (01, #01, 1), real products, VariantChips, AR/FR/EN + half-moon,
-   delivery buttons with seller price or "confirmed by the seller", submit via existing processOrderForm (POST)
-2. Block 4: cleanup buyer pages: title "PinCasting" only, remove merchant links and fake browser bar (q/[token]),
-   translate success.tsx and messages.ts (French only, "pointure" shows on dresses)
-3. Seller side: delivery price table per wilaya (+ import from courier), seller home (stats and chart from real data)
-4. Phase B product images: Product.imageUrl, https only, 4:3 hero, then Cloudinary upload (strip GPS/EXIF)
-5. Later: dashboard shell and PWA, booking form, multi-currency (priceDzd rename), more countries
+1. Seller side: delivery price table per wilaya + flag orders in unpriced wilayas (createOrder still saves shipping 0)
+2. Cleanup of old buyer pages: q/[token] merchant links, fake browser bar, French-only success.tsx and messages.ts
+3. Merge feature/glass-theme into master after npm run check and a phone test
+4. Seller home (stats and chart from real data), then dashboard shell and PWA
+5. Phase B product photos (Product.imageUrl, https only, 4:3), then Cloudinary upload (strip GPS/EXIF)
 
 ## OPEN DECISIONS
-- Product names: add nameAr and nameFr to Product? (no answer yet; for now one name)
+- Product names: add nameAr and nameFr to Product? (no answer yet)
 - One size per order for now (multi-item orders need a schema change)
-- Check Arabic wording on screen (example: "Order now" vs "Confirm order")
-- Light mode not yet checked on a real phone
-- Arabic as default locale only for new store pages (DEFAULT_LOCALE stays "en")
+- Check Arabic wording on screen, and light mode on a real phone
+- Arabic first only on new store pages (DEFAULT_LOCALE stays "en")
 
 ## KNOWN ISSUES
-- getDeliveryFee (old) returns 0 when no price set -> orders would ship "free". Use getDeliveryQuote on the customer page
-  and flag those orders for the seller.
-- 2 dev servers fight for port 3000: stop ports 3000/3001 before npm run dev
-- Preview pages: /design, /design/glass, /design/variants use sample data only
+- DO NOT give real customers the page until the unpriced-wilaya flag exists: createOrder saves shipping 0 DA
+  when the seller set no price (old getDeliveryFee). Test orders reserve stock; cancel them in the dashboard.
+- Two dev servers fight for port 3000: stop ports 3000/3001 before npm run dev
+- /design, /design/glass, /design/variants use sample data only
 
 ## RULES WE LEARNED
-- Code blocks: English, plain ASCII, @' ... '@ here-strings, [System.IO.File] UTF-8 no BOM. Never Get-Content/Set-Content on source files
+- Code blocks: English, plain ASCII, @' ... '@ here-strings, [System.IO.File] UTF-8 no BOM. Never Get-Content or Set-Content on source files
 - Never node -e or tsx -e with double quotes in PowerShell
 - Every block stops with STOP: if branch, Docker or anchors are wrong; commits only if npm run check passes
-- Keep blocks short, long ones get cut off. Press Ctrl+C if the terminal shows >> after a cut block
-- Stop npm run dev before npm run check (shared .next folder). Never stop the database container
-- Never docker compose down -v, never git push --force, never migrate reset
+- Keep blocks short, long ones get cut off. Ctrl+C if the terminal shows >> after a cut block
+- Check the commit message and file list in the output match what was sent
+- Stop npm run dev before npm run check. Never stop the database container
+- Never docker compose down -v, git push --force, or migrate reset
 - After a schema change: npm run db:migrate, then restart the dev server
-- TikTok: no QR, links or phone numbers on the overlay in TikTok mode; do not use TikTok name in the product UI
+- TikTok: no QR, links or phone numbers on the overlay in TikTok mode; no TikTok name in the product UI
 - TikTok Pixel off by default; customer phone numbers never in URLs (POST only)
 
-## HOW TO CONTINUE TOMORROW
+## HOW TO CONTINUE
 1. Start Docker Desktop, wait for Engine running
-2. Paste this file to Leo and say what you want next (suggested: check variants block, then Block 3)
+2. Print this file and paste it to Leo
 3. Send: git branch --show-current, git status -s, git log --oneline -5
